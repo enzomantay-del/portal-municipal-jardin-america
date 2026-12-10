@@ -48,17 +48,8 @@
   function errorMessage(err, fallback) {
     var msg = (err && err.message) || fallback || String(err);
     var blob = String(msg + " " + ((err && err.code) || "")).toLowerCase();
-    if (/storage|unauthorized/.test(blob)) {
-      return (
-        "No se pudo subir la imagen. Publicá firebase/storage.rules (debe incluir municipal-ig-stories). Detalle: " +
-        msg
-      );
-    }
-    if (/firestore|permission|insufficient|historias_flyers/.test(blob)) {
-      return (
-        "No se pudo guardar. Publicá firebase/firestore.rules (debe incluir historias_flyers). Detalle: " +
-        msg
-      );
+    if (/storage|unauthorized|firestore|permission|insufficient/.test(blob)) {
+      return "No se pudo publicar. Cerrá sesión, entrá de nuevo como administrador y probá otra vez. Detalle: " + msg;
     }
     return formatError ? formatError(err, fallback || msg) : msg;
   }
@@ -228,14 +219,16 @@
     fillAreas();
     var snap;
     try {
-      snap = await db.collection("historias_flyers").orderBy("createdAt", "desc").limit(40).get();
+      snap = await db.collection("prensa_historias").orderBy("createdAt", "desc").limit(40).get();
     } catch (_orderErr) {
-      snap = await db.collection("historias_flyers").limit(40).get();
+      snap = await db.collection("prensa_historias").limit(40).get();
     }
     var vivos = [];
     var vencidos = [];
     snap.forEach(function (doc) {
-      var row = { id: doc.id, data: doc.data() || {} };
+      var data = doc.data() || {};
+      if (data.tipo !== "flyer") return;
+      var row = { id: doc.id, data: data };
       if (isVigente(row.data)) vivos.push(row);
       else vencidos.push(row);
     });
@@ -301,8 +294,8 @@
       try {
         var stamp = Date.now();
         var ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-        var imagePath = "municipal-ig-stories/" + user.uid + "/" + stamp + "." + ext;
-        var thumbPath = "municipal-ig-stories/" + user.uid + "/" + stamp + "-thumb.jpg";
+        var imagePath = "municipal-images/" + user.uid + "/ig-story-" + stamp + "." + ext;
+        var thumbPath = "municipal-images/" + user.uid + "/ig-story-" + stamp + "-thumb.jpg";
         var imagenUrl = await uploadBytes(imagePath, file, file.type || "image/jpeg");
         var thumbBlob = await makeThumb(file);
         var thumbUrl = "";
@@ -310,11 +303,13 @@
           thumbUrl = await uploadBytes(thumbPath, thumbBlob, "image/jpeg");
         }
         var expires = new Date(Date.now() + HORAS * 60 * 60 * 1000);
-        await db.collection("historias_flyers").add({
+        await db.collection("prensa_historias").add({
+          tipo: "flyer",
           areaSlug: slug,
           imagenUrl: imagenUrl,
           thumbUrl: thumbUrl || "",
           storagePath: imagePath,
+          posterStoragePath: thumbUrl ? thumbPath : "",
           thumbStoragePath: thumbUrl ? thumbPath : "",
           estadoPublicacion: "publicado",
           createdBy: user.uid,
@@ -342,13 +337,13 @@
         var id = btn.getAttribute("data-ig-delete");
         if (!id || !window.confirm("¿Eliminar esta historia ahora?")) return;
         try {
-          var doc = await db.collection("historias_flyers").doc(id).get();
+          var doc = await db.collection("prensa_historias").doc(id).get();
           if (doc.exists) {
             var data = doc.data() || {};
             await deleteUrl(data.imagenUrl);
             await deleteUrl(data.thumbUrl);
           }
-          await db.collection("historias_flyers").doc(id).delete();
+          await db.collection("prensa_historias").doc(id).delete();
           alertMsg("ok", "Historia eliminada.");
           await loadFlyers();
         } catch (err) {

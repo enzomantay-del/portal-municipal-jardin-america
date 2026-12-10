@@ -1167,7 +1167,7 @@
           value: { stringValue: "publicado" },
         },
       },
-      limit: 40,
+      limit: 100,
     };
 
     try {
@@ -1211,7 +1211,7 @@
       var snap = await db
         .collection("prensa_historias")
         .where("estadoPublicacion", "==", "publicado")
-        .limit(40)
+        .limit(100)
         .get();
       var sdkList = [];
       snap.forEach(function (doc) {
@@ -1232,6 +1232,7 @@
       data = data || {};
       return {
         id: id,
+        tipo: data.tipo || "",
         areaSlug: data.areaSlug || "",
         imagenUrl: data.imagenUrl || "",
         thumbUrl: data.thumbUrl || "",
@@ -1241,7 +1242,7 @@
     }
 
     function isAlive(item) {
-      if (!item || !item.imagenUrl || !item.areaSlug) return false;
+      if (!item || item.tipo !== "flyer" || !item.imagenUrl || !item.areaSlug) return false;
       var expMs = item.expiresAt ? Date.parse(item.expiresAt) : NaN;
       if (Number.isFinite(expMs)) return expMs > Date.now();
       var createdMs = item.createdAt ? Date.parse(item.createdAt) : NaN;
@@ -1250,7 +1251,7 @@
     }
 
     var structuredQuery = {
-      from: [{ collectionId: "historias_flyers" }],
+      from: [{ collectionId: "prensa_historias" }],
       where: {
         fieldFilter: {
           field: { fieldPath: "estadoPublicacion" },
@@ -1258,7 +1259,7 @@
           value: { stringValue: "publicado" },
         },
       },
-      limit: 60,
+      limit: 100,
     };
 
     try {
@@ -1298,7 +1299,7 @@
       window.MuniFirebase && window.MuniFirebase.init();
       var db = window.MuniFirebase && window.MuniFirebase.db();
       if (!db) return [];
-      var snap = await db.collection("historias_flyers").where("estadoPublicacion", "==", "publicado").limit(60).get();
+      var snap = await db.collection("prensa_historias").where("estadoPublicacion", "==", "publicado").limit(100).get();
       var sdkList = [];
       snap.forEach(function (doc) {
         sdkList.push(mapRow(doc.id, doc.data()));

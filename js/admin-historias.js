@@ -342,6 +342,7 @@
       var expired = [];
       snap.forEach(function (doc) {
         var data = doc.data() || {};
+        if (data.tipo === "flyer") return;
         var row = { id: doc.id, data: data };
         if (!isVigente(data)) expired.push(row);
         else rows.push(row);
