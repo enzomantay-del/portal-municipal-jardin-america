@@ -202,6 +202,9 @@
           "<h4>" +
           escapeHtml(areaName(data.areaSlug)) +
           "</h4>" +
+          "<p>Vistas: <strong>" +
+          escapeHtml(String(Math.max(0, Math.floor(Number(data.vistas) || 0)))) +
+          "</strong></p>" +
           "<p>Vence: <strong>" +
           escapeHtml(formatFecha(data.expiresAt)) +
           "</strong></p>" +
@@ -312,6 +315,7 @@
           posterStoragePath: thumbUrl ? thumbPath : "",
           thumbStoragePath: thumbUrl ? thumbPath : "",
           estadoPublicacion: "publicado",
+          vistas: 0,
           createdBy: user.uid,
           createdAt: firebase.firestore.FieldValue.serverTimestamp(),
           expiresAt: firebase.firestore.Timestamp.fromDate(expires),

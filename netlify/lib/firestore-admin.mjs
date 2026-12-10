@@ -429,3 +429,39 @@ export async function recordLike(trabajoId, fingerprint) {
 
   return { recorded: true };
 }
+
+export async function recordHistoriaVista(historiaId, fingerprint) {
+  var raw = await getDocument("prensa_historias", historiaId);
+  var data = parseFirestoreDocument(raw);
+  if (!data || data.tipo !== "flyer" || data.estadoPublicacion !== "publicado") {
+    return { recorded: false, reason: "not_found" };
+  }
+
+  var fp = hashFingerprint(fingerprint);
+  var markerId = "igview_" + historiaId + "_" + fp;
+  if (await getDocument("engagement_fingerprints", markerId)) {
+    return { recorded: false, reason: "already_viewed" };
+  }
+
+  await commitWrites([
+    {
+      update: {
+        name: docPath("engagement_fingerprints", markerId),
+        fields: {
+          tipo: { stringValue: "igview" },
+          historiaId: { stringValue: historiaId },
+          createdAt: { timestampValue: new Date().toISOString() },
+        },
+      },
+      currentDocument: { exists: false },
+    },
+    {
+      transform: {
+        document: docPath("prensa_historias", historiaId),
+        fieldTransforms: [{ fieldPath: "vistas", increment: { integerValue: "1" } }],
+      },
+    },
+  ]);
+
+  return { recorded: true };
+}

@@ -11,6 +11,7 @@
   var startedAt = 0;
   var remaining = STORY_MS;
   var viewerOpen = false;
+  var countedViews = {};
 
   function escapeHtml(value) {
     if (window.MuniPortal && window.MuniPortal.escapeHtml) {
@@ -38,6 +39,34 @@
     try {
       localStorage.setItem(SEEN_KEY, JSON.stringify(seen));
     } catch (_e) {}
+  }
+
+  function viewerFingerprint() {
+    var key = "muni_engagement_fp";
+    try {
+      var fp = localStorage.getItem(key);
+      if (fp && fp.length >= 8) return fp;
+      fp =
+        typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
+          : "fp_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      localStorage.setItem(key, fp);
+      return fp;
+    } catch (_e) {
+      return "";
+    }
+  }
+
+  function countView(id) {
+    if (!id || countedViews[id]) return;
+    countedViews[id] = true;
+    var fingerprint = viewerFingerprint();
+    if (!fingerprint) return;
+    fetch("/.netlify/functions/historia-vista", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ id: id, fingerprint: fingerprint }),
+    }).catch(function () {});
   }
 
   function areaName(slug) {
@@ -120,8 +149,10 @@
       '<div class="muni-ig-progress" data-ig-progress></div>' +
       '<p class="muni-ig-viewer-area" data-ig-area></p>' +
       '<img class="muni-ig-photo" alt="" data-ig-photo>' +
-      '<button type="button" class="muni-ig-zone muni-ig-zone--prev" data-ig-prev aria-label="Anterior"></button>' +
-      '<button type="button" class="muni-ig-zone muni-ig-zone--next" data-ig-next aria-label="Siguiente"></button>' +
+      '<button type="button" class="muni-ig-zone muni-ig-zone--prev" data-ig-prev aria-label="Historia anterior"></button>' +
+      '<button type="button" class="muni-ig-zone muni-ig-zone--next" data-ig-next aria-label="Historia siguiente"></button>' +
+      '<button type="button" class="muni-ig-area-nav muni-ig-area-nav--prev" data-ig-area-prev aria-label="Pasar al área anterior">‹</button>' +
+      '<button type="button" class="muni-ig-area-nav muni-ig-area-nav--next" data-ig-area-next aria-label="Pasar al área siguiente">›</button>' +
       "</div>"
     );
   }
@@ -205,6 +236,11 @@
       .join("");
     paintProgress(0);
     markSeen(story.id);
+    countView(story.id);
+    var prevAreaBtn = root.querySelector("[data-ig-area-prev]");
+    var nextAreaBtn = root.querySelector("[data-ig-area-next]");
+    if (prevAreaBtn) prevAreaBtn.hidden = areaIndex <= 0;
+    if (nextAreaBtn) nextAreaBtn.hidden = areaIndex >= groups.length - 1;
     group.unseen = group.stories.some(function (item) {
       return !readSeen()[item.id];
     });
@@ -252,6 +288,19 @@
     showCurrent();
   }
 
+  function jumpArea(step) {
+    stopTimer();
+    var nextArea = areaIndex + step;
+    if (nextArea < 0 || nextArea >= groups.length) {
+      closeViewer();
+      return;
+    }
+    areaIndex = nextArea;
+    storyIndex = 0;
+    remaining = STORY_MS;
+    showCurrent();
+  }
+
   function openArea(index) {
     if (!groups[index]) return;
     areaIndex = index;
@@ -290,7 +339,30 @@
   function bind(slot) {
     if (!slot || slot.dataset.igBound) return;
     slot.dataset.igBound = "1";
+    var swipe = null;
+    slot.addEventListener("pointerdown", function (e) {
+      if (!viewerOpen || !e.target.closest(".muni-ig-viewer")) return;
+      if (e.target.closest("[data-ig-close], [data-ig-area-prev], [data-ig-area-next]")) return;
+      swipe = { x: e.clientX, y: e.clientY };
+    });
+    slot.addEventListener("pointerup", function (e) {
+      if (!swipe) return;
+      var dx = e.clientX - swipe.x;
+      var dy = e.clientY - swipe.y;
+      swipe = null;
+      if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      slot.dataset.igSwipe = "1";
+      jumpArea(dx < 0 ? 1 : -1);
+    });
+    slot.addEventListener("pointercancel", function () {
+      swipe = null;
+    });
     slot.addEventListener("click", function (e) {
+      if (slot.dataset.igSwipe === "1") {
+        slot.dataset.igSwipe = "";
+        e.preventDefault();
+        return;
+      }
       var openBtn = e.target.closest("[data-ig-open]");
       if (openBtn) {
         openArea(Number(openBtn.getAttribute("data-ig-open")));
@@ -298,6 +370,14 @@
       }
       if (e.target.closest("[data-ig-close]")) {
         closeViewer();
+        return;
+      }
+      if (e.target.closest("[data-ig-area-prev]")) {
+        jumpArea(-1);
+        return;
+      }
+      if (e.target.closest("[data-ig-area-next]")) {
+        jumpArea(1);
         return;
       }
       if (e.target.closest("[data-ig-prev]")) {

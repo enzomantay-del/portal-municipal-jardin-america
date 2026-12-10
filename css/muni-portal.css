@@ -8731,6 +8731,7 @@ body.muni-historia-lightbox-open {
   display: flex;
   align-items: center;
   justify-content: center;
+  touch-action: pan-y;
 }
 
 .muni-ig-viewer[hidden] {
@@ -8820,6 +8821,34 @@ body.muni-historia-lightbox-open {
 .muni-ig-zone--next {
   right: 0;
   width: 65%;
+}
+
+.muni-ig-area-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 4;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 1.7rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.muni-ig-area-nav[hidden] {
+  display: none;
+}
+
+.muni-ig-area-nav--prev {
+  left: 0.55rem;
+}
+
+.muni-ig-area-nav--next {
+  right: 0.55rem;
 }
 
 body.muni-ig-open {
