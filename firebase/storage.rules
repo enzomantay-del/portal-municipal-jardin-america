@@ -18,6 +18,14 @@ service firebase.storage {
     }
 
     // Videos cortos de prensa (historias verticales, máx. ~40 MB).
+    match /municipal-ig-stories/{userId}/{fileName} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.size < 8 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
     match /municipal-historias/{userId}/{fileName} {
       allow read: if true;
       allow write: if request.auth != null

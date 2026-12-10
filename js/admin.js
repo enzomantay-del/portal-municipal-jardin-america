@@ -1446,6 +1446,16 @@
 
     if (token !== sessionToken) return;
 
+    if (window.AdminIgStories) {
+      try {
+        await window.AdminIgStories.load();
+      } catch (igErr) {
+        console.warn("AdminIgStories.load", igErr);
+      }
+    }
+
+    if (token !== sessionToken) return;
+
     if (window.AdminEncuesta) {
       try {
         if (window.AdminEncuesta.loadSummary) {
@@ -1798,6 +1808,26 @@
       },
       getStorage: function () {
         return storage;
+      },
+    });
+  }
+
+  if (window.AdminIgStories) {
+    window.AdminIgStories.bind({
+      showAlert: showAlert,
+      escapeHtml: escapeHtml,
+      formatError: formatFirestoreError,
+      getCurrentUser: function () {
+        return currentUser;
+      },
+      getDb: function () {
+        return db;
+      },
+      getStorage: function () {
+        return storage;
+      },
+      getAreasSorted: function () {
+        return areasSorted;
       },
     });
   }

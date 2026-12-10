@@ -1224,6 +1224,92 @@
     }
   }
 
+  async function loadHistoriasFlyersPublic() {
+    if (!isConfigured()) return [];
+    var HORAS = 48 * 60 * 60 * 1000;
+
+    function mapRow(id, data) {
+      data = data || {};
+      return {
+        id: id,
+        areaSlug: data.areaSlug || "",
+        imagenUrl: data.imagenUrl || "",
+        thumbUrl: data.thumbUrl || "",
+        createdAt: normalizeFirestoreInstant(data.createdAt),
+        expiresAt: normalizeFirestoreInstant(data.expiresAt),
+      };
+    }
+
+    function isAlive(item) {
+      if (!item || !item.imagenUrl || !item.areaSlug) return false;
+      var expMs = item.expiresAt ? Date.parse(item.expiresAt) : NaN;
+      if (Number.isFinite(expMs)) return expMs > Date.now();
+      var createdMs = item.createdAt ? Date.parse(item.createdAt) : NaN;
+      if (Number.isFinite(createdMs)) return createdMs + HORAS > Date.now();
+      return false;
+    }
+
+    var structuredQuery = {
+      from: [{ collectionId: "historias_flyers" }],
+      where: {
+        fieldFilter: {
+          field: { fieldPath: "estadoPublicacion" },
+          op: "EQUAL",
+          value: { stringValue: "publicado" },
+        },
+      },
+      limit: 60,
+    };
+
+    try {
+      var cfg = window.FIREBASE_CONFIG;
+      if (cfg && cfg.projectId && cfg.apiKey) {
+        var url =
+          "https://firestore.googleapis.com/v1/projects/" +
+          encodeURIComponent(cfg.projectId) +
+          "/databases/(default)/documents:runQuery";
+        var res = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Goog-Api-Key": cfg.apiKey,
+          },
+          body: JSON.stringify({ structuredQuery: structuredQuery }),
+        });
+        var payload = await res.json().catch(function () {
+          return null;
+        });
+        if (res.ok) {
+          var list = [];
+          (payload || []).forEach(function (row) {
+            if (!row || !row.document) return;
+            var parsed = parseFirestoreDocumentFields(row.document);
+            list.push(mapRow(parsed.id, parsed.data));
+          });
+          return list.filter(isAlive);
+        }
+        console.warn("loadHistoriasFlyersPublic REST", res.status, payload);
+      }
+    } catch (err) {
+      console.warn("loadHistoriasFlyersPublic REST", err);
+    }
+
+    try {
+      window.MuniFirebase && window.MuniFirebase.init();
+      var db = window.MuniFirebase && window.MuniFirebase.db();
+      if (!db) return [];
+      var snap = await db.collection("historias_flyers").where("estadoPublicacion", "==", "publicado").limit(60).get();
+      var sdkList = [];
+      snap.forEach(function (doc) {
+        sdkList.push(mapRow(doc.id, doc.data()));
+      });
+      return sdkList.filter(isAlive);
+    } catch (sdkErr) {
+      console.warn("loadHistoriasFlyersPublic SDK", sdkErr);
+      return [];
+    }
+  }
+
   window.MuniApi = {
     mapArea: mapArea,
     mapTrabajo: mapTrabajo,
@@ -1247,6 +1333,7 @@
     loadTrabajosPublic: loadTrabajosPublic,
     loadTrabajoById: loadTrabajoById,
     loadPrensaHistoriasPublic: loadPrensaHistoriasPublic,
+    loadHistoriasFlyersPublic: loadHistoriasFlyersPublic,
     getUserProfile: getUserProfile,
     seedAreas: seedAreas,
   };

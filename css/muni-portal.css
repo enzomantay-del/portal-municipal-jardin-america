@@ -8643,3 +8643,196 @@ body.muni-historia-lightbox-open {
 .muni-historias-admin-actions {
   margin-top: 0.55rem;
 }
+
+/* Historias tipo Instagram (flyers, 48 h) */
+.muni-ig {
+  background: #fff;
+  border-bottom: 1px solid var(--muni-border);
+}
+
+.muni-ig-scroller {
+  display: flex;
+  gap: 0.85rem;
+  overflow-x: auto;
+  padding: 0.85rem var(--muni-gutter) 0.7rem;
+  max-width: var(--muni-max);
+  margin: 0 auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.muni-ig-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.muni-ig-item {
+  flex: 0 0 auto;
+  width: 76px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: center;
+  color: inherit;
+  font: inherit;
+}
+
+.muni-ig-ring {
+  display: block;
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 0.35rem;
+  padding: 2px;
+  border-radius: 50%;
+  background: #d5dbe3;
+}
+
+.muni-ig-item.is-unseen .muni-ig-ring {
+  background: linear-gradient(135deg, #f9ce34, #ee2a7b 55%, #6228d7);
+}
+
+.muni-ig-avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #eef3f7;
+  border: 2px solid #fff;
+}
+
+.muni-ig-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.muni-ig-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+.muni-ig-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  background: #0b0b0d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.muni-ig-viewer[hidden] {
+  display: none;
+}
+
+.muni-ig-photo {
+  max-width: min(100vw, 460px);
+  max-height: 100vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.muni-ig-photo.is-loading {
+  opacity: 0.35;
+}
+
+.muni-ig-progress {
+  position: absolute;
+  top: 0.7rem;
+  left: 0.7rem;
+  right: 3.2rem;
+  display: flex;
+  gap: 4px;
+  z-index: 2;
+}
+
+.muni-ig-bar {
+  flex: 1;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.35);
+  overflow: hidden;
+}
+
+.muni-ig-bar span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #fff;
+}
+
+.muni-ig-viewer-area {
+  position: absolute;
+  top: 1.45rem;
+  left: 0.9rem;
+  z-index: 2;
+  margin: 0;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.muni-ig-close {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.7rem;
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.muni-ig-zone {
+  position: absolute;
+  top: 3rem;
+  bottom: 0;
+  width: 35%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.muni-ig-zone--prev {
+  left: 0;
+}
+
+.muni-ig-zone--next {
+  right: 0;
+  width: 65%;
+}
+
+body.muni-ig-open {
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .muni-ig-item {
+    width: 68px;
+  }
+
+  .muni-ig-ring {
+    width: 62px;
+    height: 62px;
+  }
+
+  .muni-ig-photo {
+    max-width: 100vw;
+    max-height: 100dvh;
+  }
+}

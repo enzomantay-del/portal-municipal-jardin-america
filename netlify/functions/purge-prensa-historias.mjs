@@ -74,7 +74,37 @@ export default async function handler(req) {
     }
   }
 
-  console.log("purge-prensa-historias: eliminadas " + purged);
+  var flyerRows = await runCollectionQuery({
+    from: [{ collectionId: "historias_flyers" }],
+    where: {
+      fieldFilter: {
+        field: { fieldPath: "expiresAt" },
+        op: "LESS_THAN",
+        value: { timestampValue: nowIso },
+      },
+    },
+    limit: 100,
+  });
+
+  var flyersPurged = 0;
+  for (var j = 0; j < (flyerRows || []).length; j++) {
+    var flyerRow = flyerRows[j];
+    if (!flyerRow || !flyerRow.document) continue;
+    var flyerId = docIdFromName(flyerRow.document.name);
+    var flyer = parseFirestoreDocument(flyerRow.document) || {};
+    if (!flyerId) continue;
+    if (toMillis(flyer.expiresAt) > Date.now()) continue;
+    try {
+      if (flyer.storagePath) await deleteStorageObject(flyer.storagePath);
+      if (flyer.thumbStoragePath) await deleteStorageObject(flyer.thumbStoragePath);
+      await deleteDocument("historias_flyers", flyerId);
+      flyersPurged += 1;
+    } catch (flyerErr) {
+      console.warn("purge historias_flyers fail", flyerId, flyerErr && flyerErr.message ? flyerErr.message : flyerErr);
+    }
+  }
+
+  console.log("purge-prensa-historias: videos " + purged + ", flyers " + flyersPurged);
   try {
     if (req && req.json) await req.json();
   } catch (_e) {

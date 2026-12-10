@@ -437,6 +437,29 @@
             <p id="admin-historias-empty" class="muni-empty">Todavía no hay historias vigentes.</p>
             <div id="admin-historias-list" class="muni-historias-admin-list"></div>
           </div>
+
+          <div class="muni-panel-zone-block" id="admin-ig-panel">
+            <h3 class="muni-panel-zone-block-title">Historias con flyers</h3>
+            <p class="muni-panel-zone-block-sub">Aparecen como círculos debajo de la portada, con el nombre del área. Duran 48 horas y después se borran solas.</p>
+            <form id="admin-ig-form" class="muni-form-grid muni-panel-card--nested" novalidate>
+              <div class="muni-field">
+                <label for="admin-ig-area">Área</label>
+                <select id="admin-ig-area" required></select>
+              </div>
+              <div class="muni-field muni-field--full">
+                <label for="admin-ig-archivo">Flyer (imagen vertical)</label>
+                <input id="admin-ig-archivo" type="file" accept="image/jpeg,image/png,image/webp,image/*" required>
+                <p class="muni-field-hint">JPG o PNG, hasta 8 MB. El texto ya va en la imagen.</p>
+              </div>
+              <div class="muni-form-actions muni-field--full">
+                <button type="submit" class="muni-btn muni-btn--primary" id="admin-ig-submit">Publicar historia</button>
+                <button type="button" class="muni-btn muni-btn--ghost" id="admin-ig-refresh">Actualizar lista</button>
+              </div>
+            </form>
+            <div id="admin-ig-status" class="muni-panel-alert" hidden role="status" style="margin: 0.85rem 0"></div>
+            <p id="admin-ig-empty" class="muni-empty">Todavía no hay flyers vigentes.</p>
+            <div id="admin-ig-list" class="muni-historias-admin-list"></div>
+          </div>
         </div>
       </section>
 
@@ -719,6 +742,7 @@
   <script src="js/admin-anuncio.js?v=20260521"></script>
   <script src="js/admin-flyers.js?v=20260722flyers"></script>
   <script src="js/admin-historias.js?v=20260902fix"></script>
+  <script src="js/admin-ig-stories.js?v=20261210ig"></script>
   <script src="js/muni-mapa-core.js?v=20260727obras"></script>
   <script src="js/admin-mapa.js?v=20260617"></script>
   <script src="js/admin-encuesta.js?v=20260523"></script>
@@ -727,6 +751,6 @@
   <script src="js/muni-staff-notify.js?v=20260623b"></script>
   <script src="js/agenda-interna.js?v=20260521f"></script>
   <script src="js/muni-panel-nav.js?v=20260611"></script>
-  <script src="js/admin.js?v=20260901historias"></script>
+  <script src="js/admin.js?v=20261210ig"></script>
 </body>
 </html>

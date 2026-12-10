@@ -149,6 +149,12 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    // Flyers de historias (48 h). Un círculo por área en el inicio.
+    match /historias_flyers/{flyerId} {
+      allow get, list: if resource.data.estadoPublicacion == 'publicado' || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
     match /suscriptores_avisos/{suscriptorId} {
       allow create: if request.resource.data.nombre is string
         && request.resource.data.nombre.size() >= 2

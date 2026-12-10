@@ -94,6 +94,10 @@
       window.MuniAccesos.mountAccesos();
     }
 
+    if (window.MuniIgStories && window.MuniIgStories.mount) {
+      window.MuniIgStories.mount();
+    }
+
     function mountEventosYAnuncio() {
       if (window.MuniEventos) {
         window.MuniEventos.mountEventos((M.DATA && M.DATA.eventosFlyers) || []);
